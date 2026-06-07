@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="영어단어">
+<meta name="theme-color" content="#0f0f14">
+<title>고2 영어 어휘 학습</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --card: #1a1a24;
+    --accent: #7fffb2;
+    --accent2: #ff7f7f;
+    --accent3: #7fb8ff;
+    --text: #e8e8f0;
+    --muted: #888898;
+    --border: #2a2a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+  }
+
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 20px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* SCREENS */
+  .screen { display: none; width: 100%; max-width: 480px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* HOME */
+  .home-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 24px;
+    width: 100%;
+    text-align: center;
+  }
+  .home-card .big-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 3rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .home-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .mode-btns { display: flex; flex-direction: column; gap: 12px; }
+  .mode-btn {
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mode-btn .mode-icon { font-size: 1.2rem; margin-right: 10px; }
+  .mode-btn .mode-sub { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; margin-left: 30px; }
+
+  /* LEARN FLASHCARD */
+  .flashcard {
+    width: 100%;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 220px;
+    backface-visibility: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .card-back { transform: rotateY(180deg); }
+  .card-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .card-word {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .card-hint { font-size: 0.8rem; color: var(--muted); }
+  .card-meaning { font-size: 1.4rem; color: var(--text); margin-bottom: 12px; }
+  .card-synonyms { font-size: 0.75rem; color: var(--accent3); }
+
+  .nav-btns { display: flex; gap: 12px; width: 100%; }
+  .nav-btn {
+    flex: 1;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+  }
+
+  /* QUIZ */
+  .quiz-word {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.2rem;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 8px;
+    word-break: break-all;
+  }
+  .quiz-sub { font-size: 0.8rem; color: var(--muted); text-align: center; margin-bottom: 28px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .choice-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent3); }
+  .choice-btn.correct { border-color: var(--accent); background: rgba(127,255,178,0.12); color: var(--accent); }
+  .choice-btn.wrong { border-color: var(--accent2); background: rgba(255,127,127,0.12); color: var(--accent2); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* RESULT FLASHCARD after wrong */
+  .result-card {
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--accent2);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease;
+  }
+  .result-card .label { font-size: 0.75rem; color: var(--accent2); letter-spacing: 1px; margin-bottom: 12px; }
+  .result-card .rword { font-family: 'Space Mono', monospace; font-size: 1.8rem; color: var(--accent); margin-bottom: 8px; }
+  .result-card .rmeaning { font-size: 1.2rem; color: var(--text); margin-bottom: 6px; }
+  .result-card .rsynonyms { font-size: 0.75rem; color: var(--accent3); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SUMMARY */
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 24px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .score-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 3.5rem;
+    margin-bottom: 8px;
+  }
+  .score-big.perfect { color: var(--accent); }
+  .score-big.good { color: var(--accent3); }
+  .score-big.bad { color: var(--accent2); }
+  .summary-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .wrong-list { text-align: left; }
+  .wrong-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .wrong-item .wi-word { font-family: 'Space Mono', monospace; color: var(--accent2); }
+  .wrong-item .wi-meaning { color: var(--muted); font-size: 0.8rem; }
+
+  .btn-row { display: flex; gap: 10px; width: 100%; margin-top: 16px; }
+
+  /* SPEAK BUTTON */
+  .speak-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    margin-left: 10px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .speak-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+  .speak-btn.speaking { border-color: var(--accent); color: var(--accent); animation: pulse 0.8s infinite; }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* SET GRID */
+  .set-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  .set-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .set-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+  .set-btn.done { border-color: var(--accent); }
+  .set-btn .set-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .set-btn.done .set-num { color: var(--accent); }
+  .set-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.6rem;
+    border-radius: 10px;
+    padding: 2px 5px;
+    font-family: 'Space Mono', monospace;
+  }
+  .set-badge.wrong { background: var(--accent2); }
+  .section-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    text-align: left;
+    width: 100%;
+  }
+
+  /* ETYMOLOGY */
+  .ety-card {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 14px;
+  }
+  .ety-word {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .ety-meaning { font-size: 1rem; color: var(--text); margin-bottom: 14px; }
+  .ety-section { margin-bottom: 12px; }
+  .ety-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .ety-roots {
+    font-size: 0.9rem;
+    color: var(--accent3);
+    font-family: 'Space Mono', monospace;
+    line-height: 1.5;
+  }
+  .ety-hint {
+    font-size: 0.88rem;
+    color: var(--text);
+    background: rgba(127,255,178,0.07);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    line-height: 1.5;
+  }
+  .ety-family {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ety-pill {
+    background: var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+  }
+  .ety-pill.current { background: rgba(127,255,178,0.15); color: var(--accent); border: 1px solid rgba(127,255,178,0.3); }
+  .ety-no {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 16px;
+  }
+
+  /* ETY GROUP */
+  .group-card {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .group-root {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+  .group-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .group-word {
+    background: var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+  .group-word .gw-en { font-family: 'Space Mono', monospace; color: var(--accent); display: block; }
+  .group-word .gw-kr { color: var(--muted); font-size: 0.72rem; }
+  .group-tip {
+    font-size: 0.82rem;
+    color: var(--accent);
+    background: rgba(127,255,178,0.07);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<h1>VOCAB TRAINER</h1>
+<p class="subtitle">[22개정][천재] 고등 영어 I (조수경) 1과</p>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-label">
+    <span id="progressText">0 / 0</span>
+    <span id="progressMode">학습</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screenHome">
+  <div class="home-card">
+    <div class="big-num" id="totalCount">0</div>
+    <p>개의 어휘 · 10개씩 세트로 연습해요</p>
+    <div class="mode-btns">
+      <button class="mode-btn" onclick="startLearn()">
+        <span class="mode-icon">📖</span> 전체 학습하기
+        <span class="mode-sub">영어 → 한글 뜻 플래시카드로 익히기</span>
+      </button>
+      <button class="mode-btn" onclick="showSetSelect('quiz')">
+        <span class="mode-icon">✏️</span> 세트별 퀴즈 풀기
+        <span class="mode-sub">10개씩 · 세트 선택 후 시작</span>
+      </button>
+      <button class="mode-btn" onclick="showEtyScreen('cards')">
+        <span class="mode-icon">🌱</span> 어원 뽀개기
+        <span class="mode-sub">어원으로 단어 패밀리 한 번에 이해하기</span>
+      </button>
+      <button class="mode-btn" id="retryBtn" onclick="startQuiz('wrong')" style="display:none">
+        <span class="mode-icon">🔁</span> 오답만 다시 풀기
+        <span class="mode-sub" id="wrongCount">—</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ETYMOLOGY -->
+<div class="screen" id="screenEty">
+  <div style="display:flex;gap:8px;width:100%;margin-bottom:16px">
+    <button class="nav-btn" id="etyTabCards" onclick="showEtyScreen('cards')" style="flex:1">단어별 어원</button>
+    <button class="nav-btn" id="etyTabGroups" onclick="showEtyScreen('groups')" style="flex:1">어원 패밀리</button>
+  </div>
+  <div id="etyContent" style="width:100%"></div>
+  <div class="nav-btns" style="margin-top:4px">
+    <button class="nav-btn" onclick="goHome()">← 홈</button>
+    <button class="nav-btn" id="etyPrevBtn" onclick="etyNav(-1)">← 이전</button>
+    <button class="nav-btn" id="etyNextBtn" onclick="etyNav(1)">다음 →</button>
+  </div>
+</div>
+
+<!-- SET SELECT -->
+<div class="screen" id="screenSetSelect">
+  <div class="section-label">세트 선택 — 10개씩</div>
+  <div class="set-grid" id="setGrid"></div>
+  <div class="nav-btns" style="margin-top:4px">
+    <button class="nav-btn" onclick="goHome()">← 홈</button>
+    <button class="nav-btn primary" onclick="startQuizAllSets()">전체 순서대로 →</button>
+  </div>
+</div>
+
+<!-- LEARN -->
+<div class="screen" id="screenLearn">
+  <div class="flashcard" id="learnCard" onclick="flipCard()">
+    <div class="flashcard-inner" id="cardInner">
+      <div class="card-face card-front">
+        <div class="card-tag">TAP TO REVEAL</div>
+        <div class="word-row">
+          <div class="card-word" id="learnWord">—</div>
+          <button class="speak-btn" id="learnSpeakBtn" onclick="event.stopPropagation(); speakWord(document.getElementById('learnWord').textContent)" title="발음 듣기">🔊</button>
+        </div>
+        <div class="card-hint" id="learnHint"></div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-tag">뜻</div>
+        <div class="card-meaning" id="learnMeaning">—</div>
+        <div class="card-synonyms" id="learnSynonyms"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="learnPrev()">← 이전</button>
+    <button class="nav-btn" onclick="flipCard()">뒤집기</button>
+    <button class="nav-btn" onclick="learnNext()">다음 →</button>
+  </div>
+  <div class="nav-btns" style="margin-top:10px">
+    <button class="nav-btn" onclick="goHome()">← 홈</button>
+    <button class="nav-btn primary" onclick="showSetSelect('quiz')" style="margin-left:0">퀴즈 시작 →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screenQuiz">
+  <div id="quizResultCard" style="width:100%"></div>
+  <div class="word-row" style="margin-bottom:8px">
+    <div class="quiz-word" id="quizWord" style="margin-bottom:0">—</div>
+    <button class="speak-btn" id="quizSpeakBtn" onclick="speakWord(document.getElementById('quizWord').textContent)" title="발음 듣기">🔊</button>
+  </div>
+  <div class="quiz-sub" id="quizSub">한글 뜻을 고르세요</div>
+  <div class="choices" id="choices"></div>
+  <div class="nav-btns" style="margin-top:20px">
+    <button class="nav-btn" onclick="goHome()">← 홈</button>
+    <button class="nav-btn primary" id="nextQuizBtn" onclick="nextQuiz()" style="display:none">다음 →</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="screenSummary">
+  <div class="summary-card">
+    <div class="score-big" id="scoreBig">—</div>
+    <p id="scoreMsg">—</p>
+    <div class="wrong-list" id="wrongList"></div>
+  </div>
+  <div class="btn-row">
+    <button class="nav-btn" onclick="goHome()">← 홈</button>
+    <button class="nav-btn" id="summarySetBtn" onclick="showSetSelect('quiz')" style="display:none">세트 선택</button>
+    <button class="nav-btn primary" id="summaryRetryBtn" onclick="startQuiz('wrong')" style="display:none">오답 다시 풀기 →</button>
+    <button class="nav-btn primary" id="summaryNextBtn" onclick="nextSetQuiz()" style="display:none">다음 세트 →</button>
+    <button class="nav-btn primary" id="summaryPerfectBtn" onclick="showSetSelect('quiz')" style="display:none">세트 선택으로 →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const VOCAB = [
+  // Page 1 - 본문분석
+  {word:"thoroughly", meaning:"철저하게, 완전히", synonyms:"completely, entirely",
+   ety:{roots:"thorough(완전한) + -ly(부사)", hint:"through에서 유래 — '끝까지 통과할 만큼' 완전하게", family:"through / thorough / thoroughly"}},
+  {word:"factor", meaning:"요인, 요소", synonyms:"element, component",
+   ety:{roots:"라틴어 facere(하다, 만들다) + -tor(하는 것)", hint:"fact(사실), factory(공장)도 같은 뿌리", family:"fact / factory / manufacture / factor"}},
+  {word:"passionate", meaning:"열정적인", synonyms:"",
+   ety:{roots:"라틴어 passio(고통, 감정) + -ate(형용사)", hint:"passion(열정)에서 → 감정이 넘치는 상태", family:"passion / passionate / compassion / patient"}},
+  {word:"relief", meaning:"안도, 안심", synonyms:"comfort, ease ↔ stress, anxiety",
+   ety:{roots:"re-(다시) + lief(가볍게 하다, 라틴어 levare)", hint:"re-lieve = 짐을 '다시' 들어 올려줌 → 해소", family:"relieve / relief / relevant / elevator"}},
+  {word:"accomplishment", meaning:"성취, 업적", synonyms:"achievement, attainment ↔ failure",
+   ety:{roots:"ac-(~로) + com-(완전히) + plete(채우다) + -ment", hint:"complete(완성하다)와 같은 뿌리 — 완전히 채워냄", family:"complete / accomplish / complement"}},
+  {word:"preference", meaning:"선호, 애호", synonyms:"",
+   ety:{roots:"라틴어 prae-(앞에) + ferre(나르다, 두다)", hint:"'앞에 두다' → 더 좋아하다", family:"prefer / preference / refer / transfer / differ"}},
+  {word:"natural", meaning:"자연스러운", synonyms:"normal, ordinary ↔ unnatural, artificial",
+   ety:{roots:"라틴어 natura(본성, 태어난 것) + -al", hint:"nature(자연)와 한 가족 — '타고난' 상태", family:"nature / natural / nation / innate"}},
+  {word:"keep an open mind", meaning:"열린 마음을 갖다", synonyms:""},
+  {word:"shape", meaning:"형성하다", synonyms:""},
+  {word:"relieve", meaning:"경감하다, 덜어주다", synonyms:"ease, alleviate, lessen ↔ worsen, aggravate",
+   ety:{roots:"re-(다시) + 라틴어 levare(가볍게 하다)", hint:"elevator(엘리베이터)도 같은 뿌리 — 들어올려 가볍게 함", family:"relieve / relief / elevator / levitate / alleviate"}},
+  {word:"variety", meaning:"다양성", synonyms:"",
+   ety:{roots:"라틴어 varius(다양한) + -ity(명사)", hint:"various(다양한)와 같은 뿌리", family:"vary / various / variety / variable / invariable"}},
+  {word:"personal growth", meaning:"개인적 성장", synonyms:""},
+  {word:"attempt", meaning:"시도하다", synonyms:"try, endeavor",
+   ety:{roots:"라틴어 ad-(~로) + temptare(시험하다, 만지다)", hint:"tempt(유혹하다)와 같은 뿌리 — '해보려고 손을 뻗음'", family:"attempt / tempt / temptation / contempt"}},
+  {word:"undergo", meaning:"겪다, 경험하다", synonyms:"experience, go through",
+   ety:{roots:"under-(아래에) + go(가다)", hint:"'아래를 통과하여 가다' → 겪어내다", family:"undergo / undergoing / undergone"}},
+  {word:"potential", meaning:"잠재력, 가능성", synonyms:"possibility, capability",
+   ety:{roots:"라틴어 potentia(힘, 능력) / potis(할 수 있는)", hint:"power(힘)과 같은 인도유럽어 뿌리 — 숨겨진 힘", family:"potential / potent / power / possible / omnipotent"}},
+  {word:"examine", meaning:"조사하다, 검토하다", synonyms:"inspect, investigate",
+   ety:{roots:"라틴어 examinare / ex-(밖으로) + agmen(저울의 혀)", hint:"저울로 '밖으로' 달아봄 → 꼼꼼히 따져봄", family:"examine / exam / example / exact"}},
+  {word:"put effort into", meaning:"~에 노력을 쏟다", synonyms:""},
+  {word:"hospitalize", meaning:"입원시키다", synonyms:"",
+   ety:{roots:"라틴어 hospes(손님, 주인) + -al + -ize", hint:"hospital(병원) = 원래 '손님을 맞이하는 곳'", family:"hospital / hospitalize / hospitality / host / hotel"}},
+  {word:"passion", meaning:"열정", synonyms:"",
+   ety:{roots:"라틴어 pati(고통받다, 느끼다) + -ion", hint:"patient(환자·인내)도 같은 뿌리 — 강렬하게 느끼는 감정", family:"passion / passionate / compassion / patient / passive"}},
+  {word:"currently", meaning:"현재, 지금은", synonyms:"",
+   ety:{roots:"라틴어 currere(흐르다, 달리다) + -ent + -ly", hint:"current(흐름, 현재의) → 지금 흐르고 있는 때", family:"current / currently / currency / occur / course / cursor"}},
+  {word:"be exposed to", meaning:"~에 노출되다", synonyms:"",
+   ety:{roots:"라틴어 ex-(밖으로) + ponere(놓다)", hint:"'밖에 내놓다' → 노출되다 / expose = ex + pose", family:"expose / exposure / position / compose / deposit"}},
+  {word:"accept", meaning:"받아들이다", synonyms:"receive, admit ↔ reject, refuse",
+   ety:{roots:"라틴어 ad-(~로) + capere(잡다, 취하다)", hint:"capture(붙잡다)와 같은 뿌리 — '잡아서 받아들임'", family:"accept / capture / capable / concept / except / receive"}},
+  {word:"valuable", meaning:"가치 있는, 귀중한", synonyms:"precious, priceless, invaluable ↔ worthless",
+   ety:{roots:"라틴어 valere(강하다, 가치 있다) + -able", hint:"value(가치), valid(유효한)도 같은 뿌리", family:"value / valuable / valid / evaluate / equivalent"}},
+  {word:"audience", meaning:"청중, 관객", synonyms:"",
+   ety:{roots:"라틴어 audire(듣다) + -ence", hint:"audio(소리), auditorium(강당)도 같은 뿌리 — '듣는 사람들'", family:"audience / audio / audition / auditorium / inaudible"}},
+  {word:"opportunity", meaning:"기회", synonyms:"chance",
+   ety:{roots:"라틴어 ob-(앞에) + portus(항구, 문) + -ity", hint:"'항구 앞에 바람이 불어오는 때' → 기회의 창", family:"opportunity / port / import / export / transport"}},
+  {word:"self-discovery", meaning:"자기 발견", synonyms:"",
+   ety:{roots:"dis-(분리) + cover(덮다) + -y", hint:"덮여 있던 것을 '벗겨내다' → 발견하다", family:"discover / discovery / cover / uncover / recover"}},
+  {word:"figure out", meaning:"알아내다, 이해하다", synonyms:""},
+  {word:"define", meaning:"정의하다", synonyms:"describe, explain",
+   ety:{roots:"라틴어 de-(완전히) + finire(끝내다, 경계 짓다)", hint:"finish, final과 같은 뿌리 — '경계를 그어 명확히 함'", family:"define / definite / final / finish / infinite / confine"}},
+  {word:"flexible", meaning:"용통성 있는, 유연한", synonyms:"adaptable, adjustable ↔ inflexible, rigid",
+   ety:{roots:"라틴어 flectere(구부리다) + -ible(할 수 있는)", hint:"'구부릴 수 있는' → 유연한 / reflect(반사)도 같은 뿌리", family:"flex / flexible / reflect / deflect / inflect / genuflect"}},
+  {word:"limitless", meaning:"무한한, 한계가 없는", synonyms:"infinite, endless ↔ limited, finite",
+   ety:{roots:"라틴어 limes(경계, 길) + -less(없는)", hint:"limit(한계) + less = 한계가 없는", family:"limit / limitless / eliminate / sublime / preliminary"}},
+  // Page 2 - 핵심단어
+  {word:"editor", meaning:"편집자", synonyms:"",
+   ety:{roots:"라틴어 edere(내놓다) + -tor(하는 사람) / e-(밖으로) + dare(주다)", hint:"edit = '밖으로 내보낼 수 있게 손질하는 사람'", family:"edit / editor / edition / editorial / edit"}},
+  {word:"subscriber", meaning:"구독자", synonyms:"",
+   ety:{roots:"라틴어 sub-(아래에) + scribere(쓰다) + -er", hint:"'아래에 서명하다' → 동의·구독하다", family:"subscribe / subscriber / script / describe / prescription"}},
+  {word:"value", meaning:"가치, 소중함", synonyms:"worth, importance",
+   ety:{roots:"라틴어 valere(강하다, 가치 있다)", hint:"valuable, valid, evaluate 모두 같은 뿌리", family:"value / valuable / valid / evaluate / equivalent"}},
+  {word:"approve", meaning:"승인하다, 찬성하다", synonyms:"agree, consent ↔ disapprove, reject",
+   ety:{roots:"라틴어 ad-(~로) + probare(시험하다, 좋다고 하다)", hint:"proof(증거), prove(증명하다)와 같은 뿌리", family:"approve / proof / prove / improve / probable / disapprove"}},
+  {word:"suggest", meaning:"제안하다", synonyms:"propose, recommend",
+   ety:{roots:"라틴어 sub-(아래서) + gerere(나르다, 행하다)", hint:"'밑에서 올려놓다' → 아이디어를 제시하다", family:"suggest / gesture / digest / register / ingest"}},
+  {word:"advise", meaning:"조언하다", synonyms:"",
+   ety:{roots:"라틴어 ad-(~로) + videre(보다) + -ise", hint:"'잘 살펴보고 알려주다' / vision(시각)과 같은 뿌리", family:"advise / advice / vision / visit / evident / provide"}},
+  {word:"exhausted", meaning:"기진맥진한, 녹초가 된", synonyms:"tired out, worn out ↔ energetic, refreshed",
+   ety:{roots:"라틴어 ex-(완전히 밖으로) + haurire(퍼내다)", hint:"'에너지를 완전히 퍼내버린' 상태", family:"exhaust / exhausted / exhaustion / haul"}},
+  {word:"confident", meaning:"자신감 있는", synonyms:"self-assured, certain ↔ insecure, shy",
+   ety:{roots:"라틴어 con-(완전히) + fidere(믿다) + -ent", hint:"faith(믿음), fidelity(충실함)와 같은 뿌리 — 자신을 믿는", family:"confident / confide / faith / fidelity / defy / confidence"}},
+  {word:"anxious", meaning:"불안해하는, 염려하는", synonyms:"worried, nervous ↔ calm, relaxed",
+   ety:{roots:"라틴어 angere(조이다, 숨막히게 하다) + -ious", hint:"'목이 조여드는' 느낌 → 불안한 / anger와도 연관", family:"anxious / anxiety / anger / anguish / angina"}},
+  {word:"encourage", meaning:"격려하다, 용기를 북돋우다", synonyms:"motivate, inspire ↔ discourage",
+   ety:{roots:"en-(안에 넣다) + courage(용기) / 라틴어 cor(심장)", hint:"'심장 속에 용기를 넣어주다' / core(핵심)와 같은 뿌리", family:"encourage / courage / discourage / core / cordial / record"}},
+  {word:"advertise", meaning:"광고하다", synonyms:"",
+   ety:{roots:"라틴어 ad-(~로) + vertere(돌리다) + -ise", hint:"'시선을 ~로 돌리다' → 주의를 끌다", family:"advertise / advertise / convert / divert /vert / invert / reverse"}},
+  {word:"involve", meaning:"포함하다, 수반하다", synonyms:"include, entail ↔ exclude",
+   ety:{roots:"라틴어 in-(안에) + volvere(구르다, 말다)", hint:"'안으로 말아 넣다' → 포함하다 / revolve(회전)와 같은 뿌리", family:"involve / revolve /evolve / volume / revolution / solve"}},
+  {word:"impressive", meaning:"인상적인, 감명 깊은", synonyms:"",
+   ety:{roots:"라틴어 in-(안에) + premere(누르다) + -ive", hint:"'마음속에 눌러 새겨진' → 인상적인 / press와 같은 뿌리", family:"impress / impressive / press / express / compress / depression"}},
+  {word:"transform", meaning:"변형시키다, 완전히 바꾸다", synonyms:"change, convert",
+   ety:{roots:"라틴어 trans-(넘어서) + forma(형태)", hint:"'형태를 넘어서' → 완전히 바꾸다 / form(형태)과 같은 뿌리", family:"transform / form / reform / uniform / information / perform"}},
+  {word:"calculate", meaning:"계산하다", synonyms:"",
+   ety:{roots:"라틴어 calculus(작은 돌) + -ate", hint:"고대에 돌을 세어 계산했던 것에서 유래 / calculus(미적분)도 같은 뿌리", family:"calculate / calculus / calcium / chalk"}},
+  {word:"honor", meaning:"영광으로 생각하다", synonyms:"",
+   ety:{roots:"라틴어 honor/honos(명예, 존경)", hint:"honest(정직한)도 같은 뿌리 — 존경받을 만함", family:"honor / honest / honorary / honorable / dishonor"}},
+  {word:"concern", meaning:"걱정, 관심사", synonyms:"worry, anxiety",
+   ety:{roots:"라틴어 con-(함께) + cernere(구별하다, 보다)", hint:"'함께 살펴봄' → 관련되다, 걱정하다 / discern(식별)과 같은 뿌리", family:"concern / discern / certain / secret / crime / crisis"}},
+  {word:"be fond of", meaning:"~을 좋아하다", synonyms:""},
+  {word:"out of breath", meaning:"숨이 찬", synonyms:""},
+  {word:"competition", meaning:"대회, 경쟁", synonyms:"",
+   ety:{roots:"라틴어 com-(함께) + petere(추구하다, 향하다) + -tion", hint:"'함께 같은 것을 추구하다' → 경쟁 / appetite(식욕)도 같은 뿌리", family:"compete / competition / appetite / petition / repetition / competent"}},
+  {word:"demanding", meaning:"힘든, 요구가 많은", synonyms:"challenging, tough ↔ easy",
+   ety:{roots:"라틴어 de-(완전히) + mandare(명령하다, 맡기다)", hint:"command(명령), mandate(명령)와 같은 뿌리", family:"demand / command / mandate / recommend / remand"}},
+  {word:"rehearsal", meaning:"리허설, 예행연습", synonyms:"",
+   ety:{roots:"re-(다시) + 고대 프랑스어 herser(갈퀴질하다)", hint:"'다시 갈퀴질하듯 되풀이하다' → 반복 연습", family:"rehearsal / rehearse"}},
+  {word:"performance", meaning:"공연, 성과", synonyms:"",
+   ety:{roots:"per-(완전히) + 고대 프랑스어 fournir(제공하다) + -ance", hint:"'완전히 해내다' → 수행, 공연 / perform과 form은 다른 어원", family:"perform / performance / performer / outperform"}},
+  {word:"go blank", meaning:"(머릿속이) 멍해지다, 하얘지다", synonyms:""},
+  {word:"landscape architect", meaning:"조경 건축가", synonyms:"",
+   ety:{roots:"land(땅) + -scape(모양, 경치) / 그리스어 archi-(주된) + tekton(건축가)", hint:"architect = '주된 건축가' / architecture(건축), technical(기술적인)과 같은 뿌리", family:"architect / architecture / technical / technology / text"}},
+  {word:"contest", meaning:"대회, 시합", synonyms:"",
+   ety:{roots:"라틴어 con-(함께) + testis(증인) + -t", hint:"'서로 증언하며 겨루다' / testify(증언), testimony와 같은 뿌리", family:"contest / testify / testimony / protest / attest / test"}},
+  {word:"arrange", meaning:"배열하다, 정리하다", synonyms:"organize, order ↔ disarrange",
+   ety:{roots:"라틴어 ad-(~로) + 고대 프랑스어 rengier(줄 세우다)", hint:"rank(순위), range(범위)와 같은 뿌리 — 줄 세워 정리", family:"arrange / range / rank / disarrange / rearrange"}},
+  {word:"structure", meaning:"구조물, 구조", synonyms:"",
+   ety:{roots:"라틴어 struere(쌓다, 짓다) + -ure", hint:"construct(건설), destroy(파괴)도 같은 뿌리", family:"structure / construct / destroy / instruct / obstruct / industry"}},
+  {word:"inspire", meaning:"영감을 주다, 고무하다", synonyms:"",
+   ety:{roots:"라틴어 in-(안으로) + spirare(숨쉬다)", hint:"'안으로 숨을 불어넣다' → 영감을 주다 / spirit(영혼)과 같은 뿌리", family:"inspire / spirit / respire / expire / conspire / aspire"}},
+  {word:"dimension", meaning:"치수, 차원", synonyms:"",
+   ety:{roots:"라틴어 di-(완전히) + metiri(측정하다) + -ion", hint:"meter(미터), measure(측정)와 같은 뿌리", family:"dimension / measure / meter / immense / commensurate"}},
+  // Page 3 - 핵심단어
+  {word:"uncertain", meaning:"불확실한", synonyms:"unsure, doubtful ↔ certain, sure",
+   ety:{roots:"un-(아닌) + 라틴어 certus(확실한, 결정된)", hint:"certain(확실한)의 반대 / decide, secret과 같은 뿌리", family:"uncertain / certain / certify / concern / discern / secret"}},
+  {word:"fascinate", meaning:"매료시키다, 마음을 사로잡다", synonyms:"captivate, enchant ↔ bore, repel",
+   ety:{roots:"라틴어 fascinare(마법을 걸다, 매혹하다)", hint:"원래는 '마법으로 묶어두다'는 뜻 — 눈을 뗄 수 없게 함", family:"fascinate / fascination / fascinating"}},
+  {word:"attend", meaning:"참석하다, 출석하다", synonyms:"participate in, be present at ↔ miss, be absent from",
+   ety:{roots:"라틴어 ad-(~로) + tendere(뻗다, 향하다)", hint:"'~쪽으로 관심을 뻗다' → 참석하다, 주의를 기울이다", family:"attend / attention / tend / extend / intend / pretend / contend"}},
+  {word:"adjust", meaning:"조정하다, 조절하다", synonyms:"modify, alter, adapt",
+   ety:{roots:"라틴어 ad-(~로) + justus(올바른, 딱 맞는)", hint:"just(공정한), justify(정당화)와 같은 뿌리 — '딱 맞게' 조정", family:"adjust / just / justify / justice / adjust / readjust"}},
+  {word:"various", meaning:"다양한", synonyms:"diverse, a variety of ↔ uniform, similar",
+   ety:{roots:"라틴어 varius(다양한, 얼룩진)", hint:"vary(변하다), variety(다양성)와 같은 뿌리", family:"vary / various / variety / variable / invariable / variation"}},
+  {word:"expect", meaning:"기대하다, 예상하다", synonyms:"anticipate, predict",
+   ety:{roots:"라틴어 ex-(밖으로) + spectare(보다)", hint:"'밖을 내다보다' → 기대하다 / spectacle(구경거리)과 같은 뿌리", family:"expect / spectacle / inspect / respect / aspect / prospect / speculate"}},
+  {word:"develop", meaning:"개발하다, 발전시키다", synonyms:"create, build, advance ↔ decline",
+   ety:{roots:"de-(펼치다) + 고대 프랑스어 voloper(싸다, 감다)", hint:"envelope(봉투)와 같은 뿌리 — '싸인 것을 펼치다'", family:"develop / development / envelope / involve / evolve"}},
+  {word:"incorporate", meaning:"포함하다, 통합하다", synonyms:"include, integrate, combine ↔ exclude, separate",
+   ety:{roots:"라틴어 in-(안에) + corpus(몸) + -ate", hint:"'몸 안에 넣다' → 통합하다 / corpse(시체), corporation과 같은 뿌리", family:"incorporate / corporation / corpse / corpus / corporal"}},
+  {word:"appealing", meaning:"매력적인, 흥미를 끄는", synonyms:"attractive, charming ↔ unappealing, repulsive",
+   ety:{roots:"라틴어 ad-(~로) + pellere(밀다, 몰다) + -ing", hint:"'끌어당기는' 힘 / repel(밀쳐내다), compel(강요)과 같은 뿌리", family:"appeal / repel / compel / expel / propel / impulse"}},
+  {word:"innovative", meaning:"혁신적인", synonyms:"groundbreaking, creative ↔ conventional, traditional",
+   ety:{roots:"라틴어 in-(안으로) + novus(새로운) + -ate + -ive", hint:"novel(소설·새로운), novice(초보자)와 같은 뿌리", family:"innovate / innovative / novel / novice / renovation / new"}},
+  {word:"corporation", meaning:"기업, 회사", synonyms:"company, firm, business",
+   ety:{roots:"라틴어 corpus(몸, 단체) + -ation", hint:"'하나의 몸처럼 뭉친 단체' / corpse, incorporate와 같은 뿌리", family:"corporation / incorporate / corpse / corpus / corporal / corps"}},
+  {word:"require", meaning:"요구하다, 필요로 하다", synonyms:"need, demand, call for",
+   ety:{roots:"라틴어 re-(다시) + quaerere(찾다, 묻다)", hint:"'거듭 찾다' → 필요로 하다 / question, query와 같은 뿌리", family:"require / question / query / inquire / acquire / quest"}},
+  {word:"elegant", meaning:"우아한, 고상한", synonyms:"graceful, stylish ↔ clumsy, crude",
+   ety:{roots:"라틴어 e-(밖으로) + legere(고르다) + -ant", hint:"'잘 골라낸' → 우아한 / select(선택), collect와 같은 뿌리", family:"elegant / select / collect / elect / neglect / lecture / legend"}},
+  {word:"calligraphy", meaning:"서예, 미려 서체", synonyms:"",
+   ety:{roots:"그리스어 kallos(아름다움) + graphein(쓰다)", hint:"'아름답게 쓰다' / graphic(그래픽), photograph와 같은 뿌리", family:"calligraphy / graphic / photograph / biography / geography"}},
+  {word:"understanding", meaning:"이해, 이해력", synonyms:"comprehension, grasp ↔ misunderstanding",
+   ety:{roots:"under-(아래에) + stand(서다)", hint:"'아래 기반에 서다' → 깊이 이해하다", family:"understand / misunderstand / stand / withstand / outstanding"}},
+  {word:"spacing", meaning:"간격, 간격 띄우기", synonyms:""},
+  {word:"combination", meaning:"조합, 결합", synonyms:"mix, blend ↔ separation",
+   ety:{roots:"라틴어 com-(함께) + bini(둘씩) + -ation", hint:"'둘을 함께 묶다' → 결합 / binary(이진법)와 같은 뿌리", family:"combine / combination / binary / dual / double"}},
+  {word:"applicable", meaning:"적용할 수 있는, 해당되는", synonyms:"relevant, appropriate ↔ inapplicable, irrelevant",
+   ety:{roots:"라틴어 ad-(~로) + plicare(접다) + -able", hint:"'딱 접어 맞대다' → 적용하다 / imply, reply, supply도 같은 뿌리", family:"apply / applicable / imply / reply / supply / complicate / explicit"}},
+  {word:"operating system", meaning:"운영 체제", synonyms:"",
+   ety:{roots:"라틴어 operari(일하다) + 그리스어 systema(함께 세운 것)", hint:"operate(작동하다) + system / opera(오페라)도 같은 뿌리", family:"operate / operation / operator / cooperate / opus"}},
+  {word:"visually", meaning:"시각적으로", synonyms:"",
+   ety:{roots:"라틴어 visus(시각, 본 것) + -al + -ly", hint:"vision(시각), visit(방문)과 같은 뿌리 — '눈으로 보는'", family:"visual / vision / visit / visible / invisible / advise / television"}},
+  {word:"sensation", meaning:"선풍, 돌풍, 큰 반향", synonyms:"",
+   ety:{roots:"라틴어 sentire(느끼다) + -ation", hint:"sense(감각), sensitive(민감한)와 같은 뿌리", family:"sensation / sense / sensitive / sentiment / consent / resent"}},
+];
+
+// 어원 그룹 — 같은 뿌리를 공유하는 단어군
+const ETY_GROUPS = [
+  {
+    root:"라틴어 valere (강하다, 가치 있다)",
+    color:"#7fb8ff",
+    words:[
+      {w:"value", k:"가치"},
+      {w:"valuable", k:"가치 있는"},
+      {w:"valid", k:"유효한"},
+      {w:"evaluate", k:"평가하다"},
+      {w:"equivalent", k:"동등한"},
+    ],
+    tip:"val- 이 보이면 '가치·강함'과 관련된 단어!"
+  },
+  {
+    root:"라틴어 spirare (숨쉬다)",
+    color:"#7fffb2",
+    words:[
+      {w:"inspire", k:"영감을 주다"},
+      {w:"spirit", k:"영혼, 정신"},
+      {w:"expire", k:"만료되다, 숨이 끊기다"},
+      {w:"respire", k:"호흡하다"},
+      {w:"aspire", k:"열망하다"},
+      {w:"conspire", k:"공모하다"},
+    ],
+    tip:"spir- 이 보이면 '숨·생명력'과 관련된 단어!"
+  },
+  {
+    root:"라틴어 corpus (몸, 단체)",
+    color:"#ffb87f",
+    words:[
+      {w:"corporation", k:"기업"},
+      {w:"incorporate", k:"통합하다"},
+      {w:"corpse", k:"시체"},
+      {w:"corporal", k:"신체의, 상병"},
+      {w:"corps", k:"부대, 단체"},
+    ],
+    tip:"corp- 이 보이면 '몸·단체'와 관련된 단어!"
+  },
+  {
+    root:"라틴어 struere (쌓다, 짓다)",
+    color:"#f7b2ff",
+    words:[
+      {w:"structure", k:"구조"},
+      {w:"construct", k:"건설하다"},
+      {w:"instruct", k:"가르치다"},
+      {w:"destroy", k:"파괴하다"},
+      {w:"obstruct", k:"방해하다"},
+      {w:"industry", k:"산업"},
+    ],
+    tip:"struct/stru- 이 보이면 '짓다·만들다'와 관련된 단어!"
+  },
+  {
+    root:"라틴어 spectare / videre (보다)",
+    color:"#ffd97f",
+    words:[
+      {w:"expect", k:"기대하다"},
+      {w:"inspect", k:"조사하다"},
+      {w:"respect", k:"존중하다"},
+      {w:"aspect", k:"측면"},
+      {w:"prospect", k:"전망"},
+      {w:"visual", k:"시각적인"},
+      {w:"vision", k:"시각, 비전"},
+    ],
+    tip:"spec/vis- 이 보이면 '보다'와 관련된 단어!"
+  },
+  {
+    root:"라틴어 tendere (뻗다, 향하다)",
+    color:"#7fffb2",
+    words:[
+      {w:"attend", k:"참석하다"},
+      {w:"attention", k:"주의"},
+      {w:"extend", k:"연장하다"},
+      {w:"intend", k:"의도하다"},
+      {w:"pretend", k:"가장하다"},
+      {w:"contend", k:"다투다"},
+    ],
+    tip:"tend/tent- 이 보이면 '뻗다·향하다'와 관련된 단어!"
+  },
+  {
+    root:"라틴어 facere (하다, 만들다)",
+    color:"#7fb8ff",
+    words:[
+      {w:"factor", k:"요인"},
+      {w:"factory", k:"공장"},
+      {w:"fact", k:"사실"},
+      {w:"manufacture", k:"제조하다"},
+      {w:"satisfy", k:"만족시키다"},
+      {w:"efficient", k:"효율적인"},
+    ],
+    tip:"fac/fect/fic- 이 보이면 '만들다·하다'와 관련된 단어!"
+  },
+  {
+    root:"라틴어 quaerere (찾다, 묻다)",
+    color:"#ffb87f",
+    words:[
+      {w:"require", k:"요구하다"},
+      {w:"question", k:"질문"},
+      {w:"query", k:"질문, 의문"},
+      {w:"inquire", k:"조사하다"},
+      {w:"acquire", k:"습득하다"},
+      {w:"quest", k:"탐구"},
+    ],
+    tip:"quer/quir/quest- 이 보이면 '찾다·묻다'와 관련된 단어!"
+  },
+];
+
+let learnIdx = 0;
+let quizPool = [];
+let quizIdx = 0;
+let wrongWords = [];
+let sessionWrong = [];
+let currentMode = 'all';
+let currentSetIdx = 0;  // 현재 세트 번호 (0-based)
+const SET_SIZE = 10;
+
+// 세트 완료 기록 {setIdx: 'perfect'|'done'}
+let setStatus = {};
+
+function getSets() {
+  const sets = [];
+  for (let i = 0; i < VOCAB.length; i += SET_SIZE) {
+    sets.push(VOCAB.slice(i, i + SET_SIZE));
+  }
+  return sets;
+}
+
+function init() {
+  document.getElementById('totalCount').textContent = VOCAB.length;
+  updateRetryBtn();
+}
+
+function updateRetryBtn() {
+  const btn = document.getElementById('retryBtn');
+  const wc = document.getElementById('wrongCount');
+  if (wrongWords.length > 0) {
+    btn.style.display = 'block';
+    wc.textContent = `틀린 단어 ${wrongWords.length}개 모여있음`;
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const showProgress = id !== 'screenHome' && id !== 'screenSummary' && id !== 'screenSetSelect';
+  document.getElementById('progressWrap').style.display = showProgress ? 'block' : 'none';}
+
+function setProgress(cur, total, mode) {
+  const pct = total > 0 ? (cur / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${cur} / ${total}`;
+  document.getElementById('progressMode').textContent = mode;
+}
+
+function goHome() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  showScreen('screenHome');
+  updateRetryBtn();
+}
+
+/* ---- SET SELECT ---- */
+function showSetSelect(mode) {
+  const sets = getSets();
+  const grid = document.getElementById('setGrid');
+  grid.innerHTML = '';
+  sets.forEach((set, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'set-btn' + (setStatus[i] ? ' done' : '');
+    const wrongInSet = wrongWords.filter(w => set.find(v => v.word === w.word)).length;
+    btn.innerHTML = `
+      <span class="set-num">SET ${i+1}</span>
+      <span style="font-size:0.72rem;color:var(--muted)">${set[0].word.slice(0,8)}…</span>
+      ${setStatus[i] === 'perfect' ? '<span class="set-badge">✓</span>' : ''}
+      ${wrongInSet > 0 ? `<span class="set-badge wrong">${wrongInSet}</span>` : ''}
+    `;
+    btn.onclick = () => startQuizSet(i);
+    grid.appendChild(btn);
+  });
+  showScreen('screenSetSelect');
+}
+
+function startQuizSet(setIdx) {
+  currentSetIdx = setIdx;
+  const sets = getSets();
+  quizPool = shuffle([...sets[setIdx]]);
+  quizIdx = 0;
+  sessionWrong = [];
+  currentMode = `SET ${setIdx + 1}`;
+  showScreen('screenQuiz');
+  renderQuiz();
+}
+
+function startQuizAllSets() {
+  currentSetIdx = -1; // 전체 순서
+  quizPool = [...VOCAB]; // 순서대로
+  quizIdx = 0;
+  sessionWrong = [];
+  currentMode = '전체';
+  showScreen('screenQuiz');
+  renderQuiz();
+}
+
+function nextSetQuiz() {
+  const sets = getSets();
+  const next = currentSetIdx + 1;
+  if (next < sets.length) {
+    startQuizSet(next);
+  } else {
+    showToast('모든 세트 완료! 🎉');
+    showSetSelect('quiz');
+  }
+}
+
+/* ---- LEARN ---- */
+function startLearn() {
+  learnIdx = 0;
+  document.getElementById('learnCard').classList.remove('flipped');
+  showScreen('screenLearn');
+  renderLearnCard();
+}
+
+function renderLearnCard() {
+  const v = VOCAB[learnIdx];
+  document.getElementById('learnWord').textContent = v.word;
+  document.getElementById('learnHint').textContent = '탭해서 뜻 확인';
+  document.getElementById('learnMeaning').textContent = v.meaning;
+  document.getElementById('learnSynonyms').textContent = v.synonyms || '';
+  document.getElementById('learnCard').classList.remove('flipped');
+  setProgress(learnIdx + 1, VOCAB.length, '학습');
+  // 카드 넘어올 때 자동 발음
+  setTimeout(() => speakWord(v.word), 200);
+}
+
+function flipCard() {
+  document.getElementById('learnCard').classList.toggle('flipped');
+}
+
+function learnPrev() {
+  if (learnIdx > 0) { learnIdx--; renderLearnCard(); }
+  else showToast('첫 번째 카드예요!');
+}
+
+function learnNext() {
+  if (learnIdx < VOCAB.length - 1) { learnIdx++; renderLearnCard(); }
+  else showToast('마지막 카드예요! 퀴즈로 넘어가볼까요?');
+}
+
+/* ---- QUIZ ---- */
+function startQuiz(mode) {
+  if (mode === 'wrong') {
+    if (wrongWords.length === 0) { showToast('오답이 없어요!'); return; }
+    currentSetIdx = -1;
+    quizPool = shuffle([...wrongWords]);
+    currentMode = '오답복습';
+  }
+  quizIdx = 0;
+  sessionWrong = [];
+  showScreen('screenQuiz');
+  renderQuiz();
+}
+
+function renderQuiz() {
+  document.getElementById('quizResultCard').innerHTML = '';
+  document.getElementById('nextQuizBtn').style.display = 'none';
+
+  const current = quizPool[quizIdx];
+  document.getElementById('quizWord').textContent = current.word;
+  setProgress(quizIdx + 1, quizPool.length, currentMode === 'wrong' ? '오답복습' : '퀴즈');
+  // 퀴즈 단어 자동 발음
+  setTimeout(() => speakWord(current.word), 200);
+
+  // 4지선다 생성
+  const others = VOCAB.filter(v => v.word !== current.word);
+  const distractors = shuffle(others).slice(0, 3).map(v => v.meaning);
+  const choices = shuffle([current.meaning, ...distractors]);
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => selectChoice(btn, c, current);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function selectChoice(btn, chosen, current) {
+  // disable all
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  if (chosen === current.meaning) {
+    btn.classList.add('correct');
+    // remove from wrongWords if it was there
+    wrongWords = wrongWords.filter(w => w.word !== current.word);
+  } else {
+    btn.classList.add('wrong');
+    // mark correct
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent === current.meaning) b.classList.add('correct');
+    });
+    // show flashcard
+    if (!sessionWrong.find(w => w.word === current.word)) sessionWrong.push(current);
+    if (!wrongWords.find(w => w.word === current.word)) wrongWords.push(current);
+    showResultCard(current);
+  }
+
+  document.getElementById('nextQuizBtn').style.display = 'block';
+  if (quizIdx === quizPool.length - 1) {
+    document.getElementById('nextQuizBtn').textContent = '결과 보기 →';
+  }
+}
+
+function showResultCard(v) {
+  const rc = document.getElementById('quizResultCard');
+  rc.innerHTML = `
+    <div class="result-card">
+      <div class="label">❌ 오답 — 정답 확인</div>
+      <div class="word-row" style="justify-content:center;margin-bottom:8px">
+        <div class="rword">${v.word}</div>
+        <button class="speak-btn" onclick="speakWord('${v.word.replace(/'/g,"\\'")}')">🔊</button>
+      </div>
+      <div class="rmeaning">${v.meaning}</div>
+      <div class="rsynonyms">${v.synonyms || ''}</div>
+    </div>`;
+  // 오답 시 자동 발음
+  setTimeout(() => speakWord(v.word), 300);
+}
+
+function nextQuiz() {
+  quizIdx++;
+  if (quizIdx >= quizPool.length) {
+    showSummary();
+  } else {
+    renderQuiz();
+  }
+}
+
+/* ---- SUMMARY ---- */
+function showSummary() {
+  showScreen('screenSummary');
+  const total = quizPool.length;
+  const wrong = sessionWrong.length;
+  const correct = total - wrong;
+  const pct = Math.round(correct / total * 100);
+
+  // 세트 완료 기록
+  if (currentSetIdx >= 0) {
+    setStatus[currentSetIdx] = wrong === 0 ? 'perfect' : 'done';
+  }
+
+  const scoreBig = document.getElementById('scoreBig');
+  scoreBig.textContent = `${pct}%`;
+  scoreBig.className = 'score-big ' + (pct === 100 ? 'perfect' : pct >= 70 ? 'good' : 'bad');
+
+  const setLabel = currentSetIdx >= 0 ? `SET ${currentSetIdx+1} · ` : '';
+  document.getElementById('scoreMsg').textContent =
+    pct === 100 ? `🎉 ${setLabel}완벽해요! ${total}개 모두 맞혔어요!` :
+    pct >= 70  ? `${setLabel}${correct}개 맞았어요. 조금만 더!` :
+    `${setLabel}${correct}개 맞았어요. 오답을 다시 풀어봐요!`;
+
+  const wl = document.getElementById('wrongList');
+  if (sessionWrong.length > 0) {
+    wl.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;margin-top:16px">틀린 단어</div>' +
+      sessionWrong.map(v =>
+        `<div class="wrong-item"><span class="wi-word">${v.word}</span><span class="wi-meaning">${v.meaning}</span></div>`
+      ).join('');
+  } else {
+    wl.innerHTML = '';
+  }
+
+  // 버튼 제어
+  const retryBtn   = document.getElementById('summaryRetryBtn');
+  const nextBtn    = document.getElementById('summaryNextBtn');
+  const perfectBtn = document.getElementById('summaryPerfectBtn');
+  const setBtn     = document.getElementById('summarySetBtn');
+
+  retryBtn.style.display   = sessionWrong.length > 0 ? 'block' : 'none';
+  setBtn.style.display     = 'block';
+
+  // 다음 세트 버튼: 세트 모드이고, 다음 세트가 존재할 때
+  const sets = getSets();
+  const hasNext = currentSetIdx >= 0 && currentSetIdx < sets.length - 1;
+  nextBtn.style.display    = hasNext ? 'block' : 'none';
+  perfectBtn.style.display = (!hasNext && sessionWrong.length === 0) ? 'block' : 'none';
+}
+
+/* ---- ETYMOLOGY ---- */
+let etyMode = 'cards'; // 'cards' | 'groups'
+let etyIdx = 0;
+// 어원이 있는 단어만 필터
+const ETY_WORDS = VOCAB.filter(v => v.ety);
+
+function showEtyScreen(mode) {
+  etyMode = mode;
+  etyIdx = 0;
+  document.getElementById('etyTabCards').classList.toggle('primary', mode === 'cards');
+  document.getElementById('etyTabGroups').classList.toggle('primary', mode === 'groups');
+  showScreen('screenEty');
+  renderEty();
+}
+
+function renderEty() {
+  const content = document.getElementById('etyContent');
+  const prevBtn = document.getElementById('etyPrevBtn');
+  const nextBtn = document.getElementById('etyNextBtn');
+
+  // 탭 버튼 상태 명시적 동기화
+  document.getElementById('etyTabCards').classList.toggle('primary', etyMode === 'cards');
+  document.getElementById('etyTabGroups').classList.toggle('primary', etyMode === 'groups');
+
+  if (etyMode === 'cards') {
+    const pool = ETY_WORDS;
+    const v = pool[etyIdx];
+    const e = v.ety;
+    const familyWords = (e.family || '').split('/').map(s => s.trim()).filter(Boolean);
+
+    setProgress(etyIdx + 1, pool.length, '어원');
+    prevBtn.style.display = 'block';
+    nextBtn.style.display = 'block';
+    prevBtn.textContent = '← 이전';
+    nextBtn.textContent = etyIdx < pool.length - 1 ? '다음 →' : '처음으로 →';
+
+    content.innerHTML = `
+      <div class="ety-card">
+        <div class="word-row" style="justify-content:flex-start;margin-bottom:4px">
+          <div class="ety-word">${v.word}</div>
+          <button class="speak-btn" onclick="speakWord('${v.word.replace(/'/g,"\\'")}')">🔊</button>
+        </div>
+        <div class="ety-meaning">${v.meaning}</div>
+        <div class="ety-section">
+          <div class="ety-label">어원 분석</div>
+          <div class="ety-roots">${e.roots}</div>
+        </div>
+        <div class="ety-section">
+          <div class="ety-label">이렇게 기억하세요</div>
+          <div class="ety-hint">${e.hint}</div>
+        </div>
+        ${familyWords.length > 0 ? `
+        <div class="ety-section">
+          <div class="ety-label">같은 어근 단어들</div>
+          <div class="ety-family">
+            ${familyWords.map(w => `<span class="ety-pill ${w.trim()===v.word?'current':''}">${w.trim()}</span>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>`;
+    setTimeout(() => speakWord(v.word), 200);
+
+  } else {
+    // groups 모드
+    setProgress(etyIdx + 1, ETY_GROUPS.length, '어원 패밀리');
+    prevBtn.style.display = 'block';
+    nextBtn.style.display = 'block';
+    const g = ETY_GROUPS[etyIdx];
+    content.innerHTML = `
+      <div class="group-card" style="border-color:${g.color}22">
+        <div class="group-root">🌱 ${g.root}</div>
+        <div class="group-words">
+          ${g.words.map(w => `
+            <div class="group-word">
+              <span class="gw-en">${w.w}</span>
+              <span class="gw-kr">${w.k}</span>
+            </div>`).join('')}
+        </div>
+        <div class="group-tip">💡 ${g.tip}</div>
+      </div>`;
+    nextBtn.textContent = etyIdx < ETY_GROUPS.length - 1 ? '다음 →' : '처음으로 →';
+  }
+}
+
+function etyNav(dir) {
+  const pool = etyMode === 'cards' ? ETY_WORDS : ETY_GROUPS;
+  etyIdx = (etyIdx + dir + pool.length) % pool.length;
+  renderEty();
+}
+
+
+let currentSpeakBtn = null;
+function speakWord(text) {
+  if (!window.speechSynthesis) { showToast('이 브라우저는 음성을 지원하지 않아요'); return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.85;
+  // 활성 버튼 표시
+  document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('speaking'));
+  utter.onend = () => document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('speaking'));
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---- UTILS ---- */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

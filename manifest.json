@@ -1,0 +1,24 @@
+{
+  "name": "고2 영어 어휘 학습",
+  "short_name": "영어단어",
+  "description": "[22개정][천재] 고등 영어 I 1과 어휘 학습앱",
+  "start_url": "./vocab_quiz.html",
+  "display": "standalone",
+  "background_color": "#0f0f14",
+  "theme_color": "#0f0f14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
